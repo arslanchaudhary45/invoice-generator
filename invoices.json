@@ -1,0 +1,39 @@
+{
+  "customers": [
+    {
+      "id": 1,
+      "name": "Ali Traders",
+      "email": "ali@traders.pk",
+      "address": "Murree Road, Rawalpindi"
+    },
+    {
+      "id": 2,
+      "name": "Fatima Boutique",
+      "email": "fatima@boutique.pk",
+      "address": "Saddar, Rawalpindi"
+    }
+  ],
+  "invoices": [
+    {
+      "id": 1,
+      "customer_id": 1,
+      "date": "2026-11-27",
+      "due_date": "2026-12-11",
+      "tax_rate": 16.0,
+      "status": "unpaid",
+      "invoice_no": "INV-0001",
+      "items": [
+        {
+          "description": "Basmati Rice 5kg x 10",
+          "quantity": 10,
+          "unit_price": 1450.0
+        },
+        {
+          "description": "Delivery charges",
+          "quantity": 1,
+          "unit_price": 500.0
+        }
+      ]
+    }
+  ]
+}

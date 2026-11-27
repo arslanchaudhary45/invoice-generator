@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if stats %}
+<div class="stats">
+  {% for s in stats %}
+  <div class="stat"><div class="label">{{ s.label }}</div><div class="value {{ s.class or '' }}">{{ s.value }}</div></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% block extra_top %}{% endblock %}
+{% for section in sections %}
+<div class="card">
+  <h2>{{ section.label }}</h2>
+  <form method="post" action="{{ url_for('add', key=section.key) }}">
+    <div class="form-row">
+      {% for f in section.fields %}{% if not f.hidden %}
+      <div class="field">
+        <label for="{{ section.key }}-{{ f.name }}">{{ f.label }}</label>
+        {% if f.type == 'select' %}
+        <select id="{{ section.key }}-{{ f.name }}" name="{{ f.name }}">
+          {% for c in f.choices %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+        {% elif f.type == 'date' %}
+        <input type="date" id="{{ section.key }}-{{ f.name }}" name="{{ f.name }}">
+        {% elif f.type == 'float' %}
+        <input type="number" step="0.01" min="0" id="{{ section.key }}-{{ f.name }}" name="{{ f.name }}" placeholder="{{ f.label }}" {{ 'required' if f.required else '' }}>
+        {% elif f.type == 'int' %}
+        <input type="number" step="1" min="0" id="{{ section.key }}-{{ f.name }}" name="{{ f.name }}" placeholder="{{ f.label }}" {{ 'required' if f.required else '' }}>
+        {% else %}
+        <input type="text" id="{{ section.key }}-{{ f.name }}" name="{{ f.name }}" placeholder="{{ f.label }}" {{ 'required' if f.required else '' }}>
+        {% endif %}
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+    <button class="btn" type="submit">Add {{ section.singular }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>{{ section.label }} list</h2>
+  {% if section.rows %}
+  <table>
+    <thead>
+      <tr><th>#</th>{% for f in section.fields %}<th>{{ f.label }}</th>{% endfor %}<th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for r in section.rows %}
+      <tr>
+        <td>{{ r.id }}</td>
+        {% for cell in r.cells %}<td>{{ cell }}</td>{% endfor %}
+        <td>
+          <div class="btn-row">
+            <a class="btn small secondary" href="{{ url_for('edit_form', key=section.key, record_id=r.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('delete', key=section.key, record_id=r.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete this {{ section.singular }}?">Delete</button>
+            </form>
+            {% block row_actions scoped %}{% endblock %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No {{ section.label.lower() }} yet. Add one above.</p>
+  {% endif %}
+</div>
+{% endfor %}
+{% block extra_bottom %}{% endblock %}
+{% endblock %}
